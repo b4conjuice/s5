@@ -65,6 +65,12 @@ export function transformBibleParamToScripture(bibleParam: string) {
   // mutliple verses
   if (bibleParam.length === 17 && bibleParam.includes('-')) {
     const [first, second] = bibleParam.split('-')
+    if (!/^\d{8}$/.test(first) || !/^\d{8}$/.test(second)) {
+      console.error(
+        `transformBibleParamToScripture: invalid bibleParam ${bibleParam}: must contain only digits`
+      )
+      return ''
+    }
     const { bookNumber, chapter, verse } = sliceScriptureFromBibleParam(first)
     const { verse: secondVerse } = sliceScriptureFromBibleParam(second)
     if (secondVerse <= verse) {
@@ -90,6 +96,12 @@ export function transformBibleParamToScripture(bibleParam: string) {
   if (bibleParam.length !== 8) {
     console.error(
       `transformTextToScripture: invalid bibleParam ${bibleParam}: must be 8 characters`
+    )
+    return ''
+  }
+  if (!/^\d{8}$/.test(bibleParam)) {
+    console.error(
+      `transformTextToScripture: invalid bibleParam ${bibleParam}: must contain only digits`
     )
     return ''
   }
