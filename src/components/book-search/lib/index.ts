@@ -3,7 +3,13 @@ import {
   bookNameToBookMap,
   scriptureUrlTypeToUrlMap,
 } from './constants'
-import type { BookName, BookNumber, Scripture, ScriptureUrlType } from './types'
+import type {
+  Book,
+  BookName,
+  BookNumber,
+  Scripture,
+  ScriptureUrlType,
+} from './types'
 
 const booksAsArray = Object.entries(bookNumberToBookMap)
 const bookNames = Object.keys(bookNameToBookMap) as BookName[]
@@ -72,14 +78,32 @@ export function transformBibleParamToScripture(bibleParam: string) {
       return ''
     }
     const { bookNumber, chapter, verse } = sliceScriptureFromBibleParam(first)
-    const { verse: secondVerse } = sliceScriptureFromBibleParam(second)
+    const {
+      bookNumber: secondBookNumber,
+      chapter: secondChapter,
+      verse: secondVerse,
+    } = sliceScriptureFromBibleParam(second)
+    if (secondBookNumber !== bookNumber || secondChapter !== chapter) {
+      console.log(
+        `transformBibleParamToScripture: invalid bibleParam ${bibleParam}: verses must be in the same book and chapter`
+      )
+      return ''
+    }
     if (secondVerse <= verse) {
       console.log(
         `transformBibleParamToScripture: invalid bibleParam ${bibleParam}: verses must be in ascending order`
       )
       return ''
     }
-    const book = bookNumberToBookMap[bookNumber]
+    const book = (bookNumberToBookMap as Partial<Record<number, Book>>)[
+      bookNumber
+    ]
+    if (!book) {
+      console.log(
+        `transformBibleParamToScripture: invalid bibleParam ${bibleParam}: bookNumber ${bookNumber} not found`
+      )
+      return ''
+    }
     const bookName = book.name
 
     const verseSeperator = secondVerse === verse + 1 ? ', ' : '-'
@@ -95,19 +119,21 @@ export function transformBibleParamToScripture(bibleParam: string) {
   }
   if (bibleParam.length !== 8) {
     console.error(
-      `transformTextToScripture: invalid bibleParam ${bibleParam}: must be 8 characters`
+      `transformBibleParamToScripture: invalid bibleParam ${bibleParam}: must be 8 characters`
     )
     return ''
   }
   if (!/^\d{8}$/.test(bibleParam)) {
     console.error(
-      `transformTextToScripture: invalid bibleParam ${bibleParam}: must contain only digits`
+      `transformBibleParamToScripture: invalid bibleParam ${bibleParam}: must contain only digits`
     )
     return ''
   }
   const { bookNumber, chapter, verse } =
     sliceScriptureFromBibleParam(bibleParam)
-  const book = bookNumberToBookMap[bookNumber]
+  const book = (bookNumberToBookMap as Partial<Record<number, Book>>)[
+    bookNumber
+  ]
   if (!book) {
     console.log(
       `transformBibleParamToScripture: invalid bibleParam ${bibleParam}: bookNumber ${bookNumber} not found`
